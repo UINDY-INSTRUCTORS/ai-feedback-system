@@ -151,7 +151,7 @@ def redact_all(value: Any, names: List[str], accounts: List[str] = ()) -> Any:
     if isinstance(value, list):
         return [redact_all(v, names, accounts) for v in value]
     if isinstance(value, dict):
-        return {k: v if k == 'path' else redact_all(v, names, accounts)
+        return {k: v if k in ('path', 'plots') else redact_all(v, names, accounts)
                 for k, v in value.items()}
     return value
 

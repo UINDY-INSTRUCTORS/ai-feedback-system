@@ -216,6 +216,8 @@ def build_criterion_prompt(report: dict, criterion: dict, guidance_excerpt: str,
         point_range = level_info.get('point_range', '[N/A]')
         levels_text += f"- **{level_name.title()}** (Score: {point_range[0]}-{point_range[1]}): {level_info.get('description', '')}\n"
 
+    level_choices = ', '.join(f"'{name.title()}'" for name in levels) or 'one of the rubric levels'
+
     max_score = criterion.get('weight', 0)
 
     # Check if numerical scoring is enabled (defaults to false for formative assessment)
@@ -235,24 +237,24 @@ def build_criterion_prompt(report: dict, criterion: dict, guidance_excerpt: str,
     }}
   ],
   "score": <A numerical score from 0 to {max_score}>,
-  "overall_assessment": "<One of: 'Excellent', 'Good', 'Poor'>"
+  "overall_assessment": "<One of: {level_choices}>"
 }}"""
         scoring_instruction = f"Base your feedback and score on the rubric levels provided. The 'overall_assessment' should correspond to the rubric level that best describes the work. The 'score' must be an integer within the point range specified for that level in the rubric."
     else:
-        json_schema = """{
+        json_schema = f"""{{
   "summary": "A concise, one-paragraph summary of your overall assessment for this criterion.",
   "strengths": [
     "A list of specific strengths of the student's work on this criterion."
   ],
   "areas_for_improvement": [
-    {
+    {{
       "issue": "A specific, concise description of an area for improvement.",
       "suggestion": "An actionable suggestion for how the student can improve."
-    }
+    }}
   ],
-  "overall_assessment": "<The rubric level that best describes this work, e.g., 'Exemplary', 'Satisfactory', 'Developing', 'Unsatisfactory'>"
-}"""
-        scoring_instruction = "Base your feedback on the rubric levels provided. The 'overall_assessment' should be the exact rubric level name that best describes the work (e.g., 'Exemplary', 'Satisfactory', etc.)."
+  "overall_assessment": "<One of: {level_choices}>"
+}}"""
+        scoring_instruction = "Base your feedback on the rubric levels provided. The 'overall_assessment' must be exactly one of the level names listed above."
 
     prompt = f"""{guidance_excerpt}
 
@@ -279,16 +281,21 @@ The JSON object must have the following schema:
 
     # Add instructions for analyzing images if they are provided
     if image_paths:
+        captions = {f['path']: f['caption'] for f in report.get('figures', {}).get('details', [])}
+        image_list = '\n'.join(f"{i}. {captions.get(path) or 'No caption'}"
+                               for i, path in enumerate(image_paths, 1))
         prompt += f"""
 ## Images Provided
-You have been provided with {len(image_paths)} image(s) related to this criterion.
+You have been provided with {len(image_paths)} image(s) from the report related to this criterion, in this order:
+{image_list}
+
 Please analyze these images and incorporate your visual observations into the feedback:
 
 - For circuit schematics: Verify component values, connections, and proper symbols.
 - For simulations: Check if waveforms match expectations, proper scaling, and labeling.
 - For lab photos: Check for proper setup, wiring, and equipment configuration.
 
-Reference specific images in your feedback (e.g., "In the schematic 'images/circ1.png'...")
+Refer to an image by its caption or by what it shows, never by a file name or number, because the student does not see this list.
 """
     return prompt, relevant_content, image_paths
 

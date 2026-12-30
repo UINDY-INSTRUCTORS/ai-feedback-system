@@ -69,7 +69,9 @@ def extract_sections_for_criterion_ai(
             print(f"WARNING: AI text extraction failed for {criterion['name']}: {e}", file=sys.stderr)
             extracted_text = full_content[:8000]
 
-    # 2. Augment extracted text with notebook outputs
+    # 2. Augment extracted text with notebook outputs. Images are found from the
+    #    embed shortcodes, so keep the text as it was before they are replaced.
+    text_with_shortcodes = extracted_text
     extracted_text = augment_with_notebook_outputs(report, extracted_text)
 
     # 3. Add a note if callout boxes were found (student didn't delete template instructions)
@@ -87,10 +89,10 @@ def extract_sections_for_criterion_ai(
     criterion_name = criterion.get('name', '')
 
     if vision_config.get('enabled', False):
-        if should_enable_vision_for_criterion(report, criterion, vision_config, extracted_text):
+        if should_enable_vision_for_criterion(report, criterion, vision_config, text_with_shortcodes):
             print(f"   Vision enabled for '{criterion_name}', extracting images...")
             image_paths = extract_relevant_images(
-                report, criterion, vision_config, extracted_text
+                report, criterion, vision_config, text_with_shortcodes
             )
         else:
             print(f"   Vision disabled for '{criterion_name}'.")

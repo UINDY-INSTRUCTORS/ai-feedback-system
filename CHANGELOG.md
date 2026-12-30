@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **GitHub Copilot replaces GitHub Models**, which GitHub retired on July 30, 2026. Workflows need `copilot-requests: write` instead of `models: read`, and the organization must allow Copilot CLI billed to the organization (see `docs/COPILOT_SETUP.md`). Retired model names in existing `config.yml` files are replaced with `gpt-5.6-luna`.
 - A run that generates no feedback now fails instead of posting an issue full of errors.
+- The AI is given the level names from the assignment's own rubric. The prompt used to suggest "Exemplary, Satisfactory, Developing" whatever the rubric said.
+- Embedded notebook plots are now sent to the AI. They were being replaced with text before images were looked for, and plots from other cells in the notebook could be matched by mistake.
 
 ### Added
 - **Student names stay out of AI requests.** The report header is never sent, and names found in it are also removed from the body, captions and notebook output, along with the repository name and GitHub username.
