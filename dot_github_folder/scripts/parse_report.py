@@ -11,6 +11,8 @@ import re
 import sys
 from pathlib import Path
 from html_to_markdown import convert_notebook_output_to_markdown
+from privacy import (account_identifiers, names_in_header, redact_all, split_header,
+                     NAME_KEYS)
 
 def parse_quarto(file_path: str) -> dict:
     """
@@ -25,7 +27,10 @@ def parse_quarto(file_path: str) -> dict:
         print(f"ERROR: Report file not found: {file_path}", file=sys.stderr)
         sys.exit(1)
 
-    body = _get_body_content(content)
+    header, body = split_header(content)
+    names = names_in_header(header)
+    if not names:
+        print("   NOTE: no name found in the report header (author: ...)")
 
     figures_list = _extract_figures(body, Path(file_path).stem)
     structure = _extract_structure(body)
@@ -33,9 +38,12 @@ def parse_quarto(file_path: str) -> dict:
     stats = _calculate_stats(body, len(figures_list))
     supplementary_status = _check_supplementary_files()
 
-    return {
+    metadata = _get_yaml_metadata(content) or {}
+    metadata = {k: v for k, v in metadata.items() if str(k).lower() not in NAME_KEYS}
+
+    parsed = {
         'content': body,
-        'metadata': _get_yaml_metadata(content),
+        'metadata': metadata,
         'structure': structure,
         'figures': {
             'count': len(figures_list),
@@ -45,6 +53,8 @@ def parse_quarto(file_path: str) -> dict:
         'stats': stats,
         'supplementary': supplementary_status
     }
+    # Everything after this point works from text with the names already removed.
+    return redact_all(parsed, names, account_identifiers())
 
 def _get_yaml_metadata(full_content: str) -> dict:
     """Extracts YAML frontmatter from content."""

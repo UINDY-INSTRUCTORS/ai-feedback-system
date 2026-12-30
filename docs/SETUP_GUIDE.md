@@ -10,33 +10,9 @@ This guide provides a quick reference for setting up the AI feedback system acro
 ✅ Organization admin permissions  
 ✅ GitHub Classroom set up for your course  
 
-## Step 1: Enable GitHub Models API (5 minutes)
+## Steps 1 and 2: Enable Copilot for the organization
 
-1. Go to your **Organization Settings**
-2. Navigate to: **Copilot** → **Models**
-3. Enable **"GitHub Models API"**
-4. Select access level:
-   - ✅ Recommended: "Enable for all repositories"
-   - Alternative: "Enable for specific repositories" (select your classroom repos)
-
-5. Choose available models:
-   - ✅ `gpt-4o` (best quality)
-   - ✅ `gpt-4o-mini` (faster, economical)
-   - Optional: `claude-3-5-sonnet-20241022`
-
-## Step 2: Verify Your Rate Limits (2 minutes)
-
-Your education organization should have:
-- ✅ **5,000 requests per hour** (not 150/day)
-- ✅ **No daily caps**
-- ✅ **Enterprise-grade limits**
-
-**To verify**:
-1. Go to: Organization Settings → Copilot → Usage
-2. Check the "Models API" section
-3. Confirm your tier shows "Enterprise" or "Education"
-
-❓ **Not sure?** Contact GitHub Education support to confirm your benefits.
+Follow [COPILOT_SETUP.md](COPILOT_SETUP.md).
 
 ## Step 3: Configure GitHub Classroom Assignment (10 minutes)
 
@@ -270,7 +246,7 @@ workflow_timeout: 15  # Increase from 10 minutes
 
 Before going live with all students:
 
-- [ ] GitHub Models API enabled for organization
+- [ ] Copilot CLI enabled and billed to the organization
 - [ ] Model access configured (gpt-4o, gpt-4o-mini)
 - [ ] Template repository includes all required files
 - [ ] GitHub Classroom assignment created

@@ -1,3 +1,6 @@
+> **Out of date.** GitHub retired GitHub Models on July 30, 2026. This system now uses
+> GitHub Copilot: see [COPILOT_SETUP.md](COPILOT_SETUP.md). Kept for reference only.
+
 # GitHub Models Enterprise & Education Account Settings
 
 ## Overview

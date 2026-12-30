@@ -4,7 +4,7 @@ author: UINDY Instructors
 
 inputs:
   github-token:
-    description: GitHub token for API calls
+    description: The workflow's built-in token. The workflow needs 'copilot-requests: write'
     required: true
 
 outputs:
@@ -19,6 +19,11 @@ runs:
       shell: bash
       run: |
         pip install pyyaml requests Pillow jupyter nbformat
+
+    - name: Install Copilot CLI
+      shell: bash
+      # Pinned to the version this was tested with
+      run: npm install -g @github/copilot@1.0.129
 
     - name: Validate feedback configuration
       shell: bash

@@ -14,8 +14,8 @@ report:
   format: "quarto"              # quarto, markdown, jupyter
 
 model:
-  primary: "gpt-4o"
-  fallback: "gpt-4o-mini"
+  primary: "gpt-5.6-luna"
+  extractor: "gpt-5.6-luna"
 
 issue:
   enabled: true

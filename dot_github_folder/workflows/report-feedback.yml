@@ -1,3 +1,13 @@
+# Simple AI Report Feedback Workflow
+#
+# This workflow uses the AI Report Feedback action from ai-feedback-system.
+# Just copy this file to your .github/workflows/ directory and customize
+# the config files (.github/config.yml, .github/feedback/RUBRIC.md, etc.)
+#
+# To trigger feedback generation, push a tag:
+#   git tag feedback-submission-1
+#   git push origin feedback-submission-1
+
 name: AI Report Feedback
 
 on:
@@ -9,105 +19,20 @@ on:
 permissions:
   contents: read
   issues: write
-  models: read
+  copilot-requests: write
 
 jobs:
   analyze:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    # Use a container for consistent environment
-    container:
-      image: python:3.11-slim
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Get full history for context
+          fetch-depth: 0
 
-      - name: Install dependencies
-        run: |
-          pip install pyyaml requests quarto quarto-cli Pillow
-
-      - name: Convert Markdown rubric to YAML
-        run: |
-          # If RUBRIC.md exists, convert it to rubric.yml on-the-fly
-          # This allows faculty to only manage the Markdown version
-          if [ -f .github/feedback/RUBRIC.md ]; then
-            echo "Converting RUBRIC.md to rubric.yml..."
-            python .github/scripts/rubric_converter.py md-to-yaml \
-              .github/feedback/RUBRIC.md \
-              .github/feedback/rubric.yml
-            echo "✅ Conversion complete"
-          else
-            echo "No RUBRIC.md found, using existing rubric.yml"
-          fi
-        continue-on-error: false
-
-      - name: Render Quarto Report
-        run: |
-          # Render the report to generate figures from notebook cells.
-          # We continue on error so that if the student's code fails,
-          # the feedback process can still analyze the raw .qmd file.
-          quarto render
-        continue-on-error: true
-
-      - name: Parse report
-        id: parse
-        run: python .github/scripts/parse_report.py
-        continue-on-error: false
-
-      - name: Generate AI feedback
-        id: feedback
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG_NAME: ${{ github.ref_name }}
-        run: python .github/scripts/ai_feedback_criterion.py
-        continue-on-error: false
-
-      - name: Create feedback issue
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG_NAME: ${{ github.ref_name }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        run: python .github/scripts/create_issue.py
-        continue-on-error: false
-
-      - name: Check debug upload setting
-        id: check-debug-upload
-        run: |
-          # Check if debug_mode.upload_artifacts is enabled
-          UPLOAD=$(python3 -c "
-          import yaml
-          try:
-              with open('.github/config.yml') as f:
-                  config = yaml.safe_load(f)
-              upload = config.get('debug_mode', {}).get('upload_artifacts', False)
-              print('true' if upload else 'false')
-          except:
-              print('false')
-          ")
-          echo "upload=$UPLOAD" >> $GITHUB_OUTPUT
-          echo "Debug artifact upload: $UPLOAD"
-
-      - name: Upload artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Generate AI Feedback
+        uses: UINDY-INSTRUCTORS/ai-feedback-system@main
         with:
-          name: feedback-artifacts
-          path: |
-            parsed_report.json
-            feedback.md
-          retention-days: 30
-
-      - name: Upload debug artifacts
-        # Only upload if explicitly enabled in config AND debug directory exists
-        # WARNING: Contains student work and grading prompts - use with caution!
-        if: always() && steps.check-debug-upload.outputs.upload == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: feedback-debug-${{ github.run_number }}
-          path: .github/debug/
-          retention-days: 30
-          if-no-files-found: ignore  # Don't fail if debug mode is disabled
+          github-token: ${{ secrets.GITHUB_TOKEN }}

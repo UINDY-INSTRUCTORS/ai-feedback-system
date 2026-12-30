@@ -238,7 +238,7 @@ Branch protection rules are **repository settings** that restrict what can be do
 
 **Our workflow requires:**
 - Student: **Write** access (push commits/tags)
-- Workflow token: `contents: read`, `issues: write`, `models: read`
+- Workflow token: `contents: read`, `issues: write`, `copilot-requests: write`
 
 **Students do NOT need Admin access for the AI feedback system to work.**
 

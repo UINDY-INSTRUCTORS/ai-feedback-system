@@ -23,7 +23,7 @@ on:
 permissions:
   contents: read
   issues: write
-  models: read
+  copilot-requests: write
 
 jobs:
   analyze:
@@ -234,8 +234,8 @@ Check GitHub Actions artifacts after the run to see debug output.
 ### "No such file or directory: RUBRIC.md"
 → Make sure `.github/feedback/RUBRIC.md` exists
 
-### "429 Too Many Requests"
-→ You've hit GitHub Models rate limit. Switch to `gpt-4o-mini` or get an education account.
+### "Access denied by policy settings"
+→ Copilot CLI is not enabled for the organization. See [COPILOT_SETUP.md](COPILOT_SETUP.md).
 
 ### Feedback is too generic
 → Add more specific `common_issues` to your rubric

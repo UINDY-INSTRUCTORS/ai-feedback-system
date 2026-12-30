@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **GitHub Copilot replaces GitHub Models**, which GitHub retired on July 30, 2026. Workflows need `copilot-requests: write` instead of `models: read`, and the organization must allow Copilot CLI billed to the organization (see `docs/COPILOT_SETUP.md`). Retired model names in existing `config.yml` files are replaced with `gpt-5.6-luna`.
+- A run that generates no feedback now fails instead of posting an issue full of errors.
+
+### Added
+- **Student names stay out of AI requests.** The report header is never sent, and names found in it are also removed from the body, captions and notebook output, along with the repository name and GitHub username.
+
 ### Added
 - **Automatic Markdown-to-YAML conversion** - GitHub Actions workflow now auto-converts RUBRIC.md to rubric.yml
 - **Default .gitignore for rubric.yml** - Markdown-first workflow is now the default, no manual gitignore needed

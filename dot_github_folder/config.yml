@@ -1,7 +1,6 @@
 # EENG 320 Feedback System Configuration
 #
-# For enterprise/education account settings and rate limits, see:
-# .github/feedback/GITHUB_MODELS_SETTINGS.md
+# For organization settings, see docs/COPILOT_SETUP.md in ai-feedback-system.
 
 # Report file settings
 report_file: "index.qmd"
@@ -16,20 +15,17 @@ supplementary_files:
   - "data/*.txt"
   - "_quarto.yml"
 
-# AI model selection
-# GitHub Models available: gpt-4o, gpt-4o-mini, claude-3-5-sonnet-20241022,
-# llama-3.1-405b-instruct, phi-4, mistral-large-2, deepseek-r1, grok-2
-#
-# For classroom use:
-#   - Classes < 30 students: Use gpt-4o (best quality)
-#   - Classes 30-100: Use gpt-4o-mini (faster, more economical)
-#   - Classes > 100: Use gpt-4o-mini + stagger feedback requests
-#
-# Education accounts have much higher rate limits than personal accounts
-# (5,000 req/hour vs 150 req/day). See GITHUB_MODELS_SETTINGS.md for details.
+# AI model selection (GitHub Copilot, billed to the organization)
+#   gpt-5.6-luna  about a cent per report (default)
+#   gpt-5.6-sol   about 20 times the cost, slightly sharper
+# Which models work is set in the organization's Copilot settings.
+# See docs/COPILOT_SETUP.md in ai-feedback-system.
 model:
-  primary: "gpt-4o"       # Best quality for detailed feedback
-  fallback: "gpt-4o-mini" # Fallback if rate limited
+  primary: "gpt-5.6-luna"    # Writes the feedback
+  extractor: "gpt-5.6-luna"  # Finds the parts of the report for each criterion
+
+# The most one AI request may spend (1 AI credit = $0.01)
+max_ai_credits_per_request: 30
 
 # Token management
 # Adjust these if you encounter token limit errors or want to optimize costs

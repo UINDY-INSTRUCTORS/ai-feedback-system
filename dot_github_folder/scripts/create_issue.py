@@ -10,6 +10,8 @@ import requests
 import sys
 from datetime import datetime
 
+from copilot_client import resolve_model
+
 def create_github_issue(title: str, body: str, label: str):
     """Create a GitHub issue using the API."""
     token = os.environ.get('GITHUB_TOKEN')
@@ -113,7 +115,7 @@ def format_feedback_body(feedback_data: list, rubric_data: dict, config: dict) -
 def build_issue_footer(report_stats: dict, config: dict) -> str:
     repo = os.environ.get('GITHUB_REPOSITORY', 'test/repo')
     tag_name = os.environ.get('TAG_NAME', 'local-test')
-    model = config.get('model', {}).get('primary', 'gpt-4o')
+    model = resolve_model(config.get('model', {}).get('primary'))
 
     # Prefer linking to RUBRIC.md if it exists (more readable for students)
     if os.path.exists('.github/feedback/RUBRIC.md'):
@@ -123,7 +125,7 @@ def build_issue_footer(report_stats: dict, config: dict) -> str:
 
     rubric_url = f"https://github.com/{repo}/blob/{tag_name}/.github/feedback/{rubric_file}"
     stats_table = f"| Metric | Count |\n|--------|-------|\n| Words | {report_stats.get('word_count', 0)} |\n| Figures | {report_stats.get('figures', 0)} |"
-    return f"\n### 📚 Resources\n- [View Rubric]({rubric_url})\n\n### 📋 Report Statistics\n{stats_table}\n\n---\n*🤖 Powered by [GitHub Models](https://github.com/features/models) ({model}).*"
+    return f"\n### 📚 Resources\n- [View Rubric]({rubric_url})\n\n### 📋 Report Statistics\n{stats_table}\n\n---\n*🤖 Powered by [GitHub Copilot](https://github.com/features/copilot) ({model}).*"
 
 def main():
     """Load feedback JSON, format it, and create a GitHub issue or print for local test."""
@@ -153,7 +155,7 @@ def main():
         title = config.get('issue_title_template', '📋 Feedback: {tag_name} ({date})').format(tag_name=tag_name, date=date)
         
         time = datetime.now().strftime('%H:%M:%S UTC')
-        model = config.get('model', {}).get('primary', 'gpt-4o')
+        model = resolve_model(config.get('model', {}).get('primary'))
         header = f"## 🤖 AI Report Feedback\n> **Requested**: `{tag_name}` • **Generated**: {date} at {time}\n> **Model**: {model}\n\n---\n\n"
         
         full_body = header + feedback_body + footer

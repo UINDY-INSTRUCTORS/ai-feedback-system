@@ -19,7 +19,7 @@ on:
 permissions:
   contents: read
   issues: write
-  models: read
+  copilot-requests: write
 
 jobs:
   analyze:

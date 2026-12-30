@@ -1,6 +1,6 @@
 # AI-Powered Report Feedback System
 
-Automated, AI-driven feedback system for student lab reports and assignments using GitHub Models and GitHub Actions.
+Automated, AI-driven feedback system for student lab reports and assignments using GitHub Copilot and GitHub Actions.
 
 ## Overview
 
@@ -42,7 +42,7 @@ on:
 permissions:
   contents: read
   issues: write
-  models: read
+  copilot-requests: write
 
 jobs:
   analyze:
@@ -226,7 +226,7 @@ If the script gives you an error, see [FEEDBACK.md](FEEDBACK.md) for detailed tr
 - Analyzes each rubric criterion separately
 - Sends only relevant report sections to AI
 - Provides focused, detailed feedback per criterion
-- Works within GitHub Models token limits
+- Limits the AI credits each request can use
 
 ### Comprehensive Notebook Output Extraction
 - **Extracts ALL notebook cell outputs** - not just images
@@ -251,9 +251,9 @@ Four course examples included:
 - **PHYS-230** (Lab Instrumentation) - Calibration, measurements, uncertainty
 - **EENG-340** (Interfacing Lab) - Hardware, firmware, testing
 
-### GitHub Models Integration
-- Uses free GitHub Models API (education tier)
-- Enterprise limits: 5,000 requests/hour
+### GitHub Copilot Integration
+- Uses the Copilot CLI, billed to the organization (about a cent per report)
+- Setup and cost control: [docs/COPILOT_SETUP.md](docs/COPILOT_SETUP.md)
 - Automatic authentication via GitHub Actions
 - No external API keys needed
 
@@ -325,7 +325,7 @@ ai-feedback-system/
 ## Requirements
 
 ### For Instructors (Setup)
-- GitHub education account (for free GitHub Models access)
+- A GitHub organization with Copilot CLI enabled ([setup](docs/COPILOT_SETUP.md))
 - Python 3.11+ with uv (for local testing)
 - GitHub Classroom repo (recommended)
 
@@ -346,7 +346,7 @@ ai-feedback-system/
    - **Converts HTML tables to markdown** for AI analysis
 4. **For each rubric criterion**:
    - Extract relevant sections (text + notebook outputs)
-   - Send to GitHub Models API
+   - Remove the student's name, then send to GitHub Copilot
    - Get focused feedback
 5. **Combine feedback** from all criteria
 6. **Post as GitHub Issue** with detailed suggestions
@@ -447,7 +447,7 @@ This is a template repository. Feel free to:
 - Adapt for new disciplines
 
 ### Credits
-Built with GitHub Models API and Claude Code.
+Built with GitHub Copilot and Claude Code.
 
 ---
 

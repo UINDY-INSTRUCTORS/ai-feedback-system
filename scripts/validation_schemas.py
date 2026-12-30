@@ -6,31 +6,8 @@ Schema definitions for validating AI feedback system configuration files.
 from typing import Any, Dict, List, Optional, Tuple
 
 
-# Known valid model names (as of December 2025)
-KNOWN_MODELS = [
-    "gpt-4o",
-    "gpt-4o-mini",
-    "gpt-5",
-    "gpt-5.2",
-    "o1",
-    "o1-mini",
-    "o1-preview",
-    "o3",
-    "o4-mini",
-    "llama-3.1-405b-instruct",
-    "llama-3.2-11b",
-    "llama-3.2-90b",
-    "phi-4",
-    "phi-3.5-vision",
-    "mistral-large",
-    "mistral-large-2",
-    "mistral-medium-2505",
-    "deepseek-r1",
-    "deepseek-r1-0528",
-    "grok-2",
-    "grok-3",
-    "grok-3-mini",
-]
+# Copilot models tested with this system (December 2026)
+KNOWN_MODELS = ["gpt-5.6-luna", "gpt-5.6-sol", "claude-haiku-4.5", "auto"]
 
 # Known report formats
 KNOWN_FORMATS = ["quarto", "markdown", "jupyter", "latex", "html"]
@@ -115,7 +92,7 @@ class ConfigSchema:
                             "config.yml",
                             f"'model.primary' uses unknown model '{primary}'. "
                             f"Known models: {', '.join(KNOWN_MODELS[:5])}... "
-                            f"(This may be fine if GitHub Models added new models)",
+                            f"(This may be fine if your organization allows it in Copilot. Retired GitHub Models names are replaced automatically)",
                         )
                     )
 
